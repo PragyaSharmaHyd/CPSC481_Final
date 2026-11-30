@@ -3,8 +3,11 @@ from urllib import response
 
 import pandas as pd
 from pathlib import Path
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from app.routes.movies import router as movies_router
+from app.services.recommendation_service import RecommendationService
+from app.routes.recommendations import router as recommendations_router
+
 
 app = FastAPI(
     title="CineMatch API",
@@ -13,6 +16,8 @@ app = FastAPI(
 )
 
 app.include_router(movies_router)
+recommendation_service = RecommendationService()
+app.include_router(recommendations_router)
 
 # Locate processed movies dataset
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -110,6 +115,20 @@ def get_movie_details(movie_id: int):
     return response
     
 @app.get("/recommendations/{movie_id}")
-def get_recommendations(movie_id: int):
-    # Placeholder for recommendation logic - replace with actual recommendation implementation
-    return {"message": "Recommendations for movie ID: {movie_id}".format(movie_id=movie_id)}
+def get_recommendations(
+    movie_id: int,
+    top_n: int = Query(10, ge=1, le=100),
+):
+    recommendations = recommendation_service.recommend_similar_movies(
+        movie_id, top_n
+    )
+    if recommendations is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Movie not found",
+        )
+
+    return {
+        "movie_id": movie_id,
+        "recommendations": recommendations,
+    }

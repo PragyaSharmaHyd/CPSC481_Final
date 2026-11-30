@@ -16,8 +16,6 @@ class RecommendationService:
         self.tfidf_matrix = None
         self.movie_index = {}
 
-        self.load_model()
-
     def load_model(self):
         """Load movie data and build the TF-IDF model."""
 
@@ -98,25 +96,64 @@ class RecommendationService:
         print(f"Movies loaded: {len(self.movies_df)}")
         print(f"TF-IDF matrix shape: {self.tfidf_matrix.shape}")
 
-    def recommend_similar_movies(self, movie_id, top_n=10):
-        """Return the most similar movies for a movie ID."""
-        if top_n < 1:
-            raise ValueError("top_n must be at least 1")
+    def recommend_by_title(self, movie_title, top_n=10):
 
-        movie_pos = self.movie_index.get(movie_id)
-        if movie_pos is None:
+    # Load model if it hasn't been loaded yet
+        if self.tfidf_matrix is None:
+            self.load_model()
+
+    # Clean search input
+        movie_title = movie_title.strip().lower()
+
+    # Search for exact title matches
+        matches = self.movies_df[
+            self.movies_df["title"].str.lower() == movie_title
+     ]
+
+    # If no exact match, search for partial title matches
+        if matches.empty:
+            matches = self.movies_df[
+                self.movies_df["title"].str.lower().str.contains(
+                    movie_title,
+                    regex=False,
+                    na=False
+                )
+            ]
+            
+
+    # Movie not found
+        if matches.empty:
             return None
 
-        scores = cosine_similarity(
-            self.tfidf_matrix[movie_pos], self.tfidf_matrix
-        ).flatten()
-        scores[movie_pos] = -np.inf
+    # Multiple movies match the search
+        if len(matches) > 1:
+            return {
+                "matches": [
+                    {
+                        "movie_id": int(row["movie_id"]),
+                        "title": row["title"]
+                    }
+                    for _, row in matches.head(10).iterrows()
+                ]
+            }
+        
 
-        result_count = min(top_n, len(scores) - 1)
-        top_indices = np.argsort(scores)[::-1][:result_count]
+    # Get the selected movie
+        movie = matches.iloc[0]
 
-        recommendations = self.movies_df.iloc[top_indices][
-            ["movie_id", "title", "genres_clean", "tags_clean"]
-        ].copy()
-        recommendations["similarity_score"] = scores[top_indices]
-        return recommendations.to_dict(orient="records")
+    # Call existing cosine similarity method
+        recommendations = self.recommend_similar_movies(
+            movie_id=int(movie["movie_id"]),
+            top_n=top_n
+        )
+
+        return {
+            "selected_movie": {
+                "movie_id": int(movie["movie_id"]),
+                "title": movie["title"],
+                "year": int(movie["year"]) if pd.notna(movie["year"]) else None,
+                "genres": movie["genres"]
+            },
+            "recommendations": recommendations
+        }
+recommendation_service = RecommendationService() 
