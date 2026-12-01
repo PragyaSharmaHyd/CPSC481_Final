@@ -1,0 +1,132 @@
+/* Main website container */
+.container {
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+/* Website header */
+.subtitle {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #FFD54F;
+}
+
+h1 {
+  font-size: 48px;
+  margin: 10px 0;
+  color: white;
+}
+
+/* Make "Match" red */
+h1 span {
+  color: #E53935;
+}
+
+header p {
+  color: #BDBDBD;
+}
+
+header .subtitle {
+  color: #FFD54F;
+}
+
+/* Chatbot window */
+.chat-container {
+  background-color: #202020;
+  border: 1px solid #414141;
+  border-radius: 12px;
+  margin-top: 30px;
+  overflow: hidden;
+}
+
+/* Area where messages will appear */
+.chat-box {
+  height: 450px;
+  padding: 25px;
+  overflow-y: auto;
+}
+
+/* Welcome screen */
+.welcome {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+/* Popcorn emoji */
+.popcorn {
+  font-size: 60px;
+}
+
+/* Welcome heading */
+.welcome h2 {
+  font-size: 26px;
+  color: #FFD54F;
+  margin-bottom: 5px;
+}
+
+.welcome p {
+  color: #BDBDBD;
+  font-size: 14px;
+}
+
+/* User input section */
+.input-area {
+  display: flex;
+  gap: 10px;
+  padding: 15px;
+  border-top: 1px solid #414141;
+}
+
+/* Text box */
+textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  background-color: #141414;
+  color: white;
+  border: 1px solid #555555;
+  border-radius: 6px;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  resize: none;
+}
+
+/* Text box placeholder */
+textarea::placeholder {
+  color: #AAAAAA;
+}
+
+/* When the user clicks the text box */
+textarea:focus {
+  outline: 1px solid #FFD54F;
+}
+
+/* Red send button */
+button {
+  background-color: #D32F2F;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 20px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Button hover effect */
+button:hover {
+  background-color: #B71C1C;
+}
+
+/* Website footer */
+footer {
+  text-align: center;
+  color: #FFD54F;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-top: 25px;
+}
