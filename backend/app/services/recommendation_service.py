@@ -96,6 +96,53 @@ class RecommendationService:
         print(f"Movies loaded: {len(self.movies_df)}")
         print(f"TF-IDF matrix shape: {self.tfidf_matrix.shape}")
 
+    def recommend_similar_movies(self, movie_id, top_n=10):
+
+        # Load the model if it has not been loaded
+        if self.tfidf_matrix is None:
+            self.load_model()
+
+        # Check if the movie exists
+        if movie_id not in self.movie_index:
+            return None
+
+        # Get the index of the selected movie
+        index = self.movie_index[movie_id]
+
+        # Calculate cosine similarity
+        similarity_scores = cosine_similarity(
+            self.tfidf_matrix[index],
+            self.tfidf_matrix
+        ).flatten()
+
+        # Sort movies from most similar to least similar
+        sorted_indices = np.argsort(similarity_scores)[::-1]
+
+        recommendations = []
+
+        # Get the top recommended movies
+        for i in sorted_indices:
+
+            # Skip the original movie
+            if i == index:
+                continue
+
+            movie = self.movies_df.iloc[i]
+
+            recommendations.append({
+                "movie_id": int(movie["movie_id"]),
+                "title": movie["title"],
+                "year": int(movie["year"]) if pd.notna(movie["year"]) else None,
+                "genres": movie["genres"],
+                "similarity_score": float(similarity_scores[i])
+            })
+
+            # Stop when we have enough recommendations
+            if len(recommendations) >= top_n:
+                break
+
+        return recommendations
+
     def recommend_by_title(self, movie_title, top_n=10):
 
     # Load model if it hasn't been loaded yet
