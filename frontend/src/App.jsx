@@ -1,8 +1,67 @@
+import { useState } from "react";
 import "./App.css";
 function App() {
+  // Store what the user types
+  const [input, setInput] = useState("");
+
+  // Store the conversation
+  const [messages, setMessages] = useState([]);
+
+  // Temporary movie recommendations
+  function getResponse(text) {
+    const question = text.toLowerCase();
+
+    if (question.includes("interstellar")) {
+      return "If you liked Interstellar, I recommend:\n\n" +
+        "1. The Martian - A story about surviving on Mars.\n" +
+        "2. Gravity - A thrilling space survival movie.";
+    }
+
+    if (question.includes("funny") || question.includes("comedy")) {
+      return "Here are some fun, family-friendly movies:\n\n" +
+        "1. Paddington 2\n" +
+        "2. The LEGO Movie\n" +
+        "3. The Mitchells vs. the Machines";
+    }
+
+    if (question.includes("mystery")) {
+      return "Here are some mystery movies with surprising twists:\n\n" +
+        "1. Knives Out\n" +
+        "2. Shutter Island\n" +
+        "3. The Prestige";
+    }
+
+    return "Tell me more about the kind of movie you're looking for!";
+  }
+
+  // Send a message
+  function sendMessage() {
+
+    // Prevent empty messages
+    if (input.trim() === "") {
+      return;
+    }
+
+    // Create the user's message
+    const userMessage = {
+      sender: "user",
+      text: input
+    };
+
+    // Create the chatbot's response
+    const botMessage = {
+      sender: "bot",
+      text: getResponse(input)
+    };
+
+    // Add both messages to the conversation
+    setMessages([...messages, userMessage, botMessage]);
+
+    // Clear the input box
+    setInput("");
+  }
   return (
     <div className="container">
-
       {/* Website header */}
       <header>
         <p className="subtitle">YOUR AI MOVIE ASSISTANT</p>
@@ -14,17 +73,43 @@ function App() {
       <div className="chat-container">
 
         <div className="chat-box">
+          {messages.length === 0 ? (
           <div className="welcome">
             <div className="popcorn">🍿</div>
             <h2>What are you in the mood to watch?</h2>
             <p>Describe the kind of movie you're looking for.</p>
           </div>
+          ) : (
+            messages.map((message, index) => (
+              <div
+                key={index}
+                className={"message " + message.sender}
+              >
+                <strong>
+                  {message.sender === "user" ? "You" : "CineMatch"}
+                </strong>
+
+                <p>{message.text}</p>
+              </div>
+            ))
+          )}
         </div>
 
         {/* User input */}
         <div className="input-area">
-          <textarea placeholder="Ask CineMatch anything about movies..." />
-          <button>Send ↑</button>
+          <textarea placeholder="Ask CineMatch anything about movies..." 
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+              }
+            }}
+          />
+
+          <button onClick={sendMessage}>
+          Send ↑</button>
         </div>
 
       </div>

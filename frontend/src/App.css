@@ -130,3 +130,44 @@ footer {
   letter-spacing: 2px;
   margin-top: 25px;
 }
+
+/* Chat messages */
+.message {
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  max-width: 80%;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Message text */
+.message p {
+  margin: 5px 0 0;
+  white-space: pre-wrap;
+}
+
+/* User messages */
+.user {
+  background-color: #D32F2F;
+  color: white;
+  margin-left: auto;
+}
+
+/* CineMatch messages */
+.bot {
+  background-color: #303030;
+  color: white;
+  margin-right: auto;
+  border-left: 3px solid #FFD54F;
+}
+
+/* CineMatch name */
+.bot strong {
+  color: #FFD54F;
+}
+
+/* User name */
+.user strong {
+  color: white;
+}
