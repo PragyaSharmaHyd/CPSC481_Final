@@ -1,6 +1,7 @@
 import json
 from urllib import response
 
+from fastapi.middleware.cors import CORSMiddleware
 import pandas as pd
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Query
@@ -13,6 +14,14 @@ app = FastAPI(
     title="CineMatch API",
     description="Movie recommendation backend",
     version="1.0.0"
+)
+
+# Allow React to communicate with FastAPI
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"]
 )
 
 app.include_router(movies_router)
