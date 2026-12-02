@@ -7,7 +7,50 @@ function App() {
   // Store the conversation
   const [messages, setMessages] = useState([]);
 
-  // Temporary movie recommendations
+  // Connect to the FastAPI backend
+  async function getResponse(text) {
+    try {
+      const response = await fetch(
+      "http://localhost:8000/recommendations/?movie_title=" +
+      encodeURIComponent(text) +
+      "&top_n=5"
+    );
+
+    // Check if the movie was found
+    if (response.status === 404) {
+      return "Movie not found. Please try another movie title.";
+    }
+
+    if (!response.ok) {
+      throw new Error("Backend request failed");
+    }
+
+    const data = await response.json();
+
+    // Handle multiple matching movies
+    if (data.matches) {
+      return "Multiple movies found. Please enter a more specific title:\n\n" +
+        data.matches.map(movie => movie.title).join("\n");
+    }
+
+    // Create the chatbot response
+    let result = "Here are some movies similar to " +
+      data.movie.title + ":\n\n";
+
+    // Add each recommended movie
+    data.recommendations.forEach((movie, index) => {
+      result += (index + 1) + ". " + movie.title + "\n";
+      result += "Genres: " + movie.genres.replaceAll("|", ", ") + "\n\n";
+    });
+
+    return result;
+
+    } catch (error) {
+      console.error(error);
+      return "Unable to connect to the backend.";
+    }
+  }
+  /*// Movie recommendations
   function getResponse(text) {
     const question = text.toLowerCase();
 
@@ -32,10 +75,12 @@ function App() {
     }
 
     return "Tell me more about the kind of movie you're looking for!";
+    
   }
+  */
 
   // Send a message
-  function sendMessage() {
+  async function sendMessage() {
 
     // Prevent empty messages
     if (input.trim() === "") {
@@ -48,17 +93,20 @@ function App() {
       text: input
     };
 
-    // Create the chatbot's response
-    const botMessage = {
-      sender: "bot",
-      text: getResponse(input)
-    };
-
-    // Add both messages to the conversation
-    setMessages([...messages, userMessage, botMessage]);
+    // Display the user's message
+    setMessages(previous => [...previous, userMessage]);
 
     // Clear the input box
     setInput("");
+
+    // Create the chatbot's response
+    const botMessage = {
+      sender: "bot",
+      text: await getResponse(input)
+    };
+
+    // Add both messages to the conversation
+    setMessages(previous => [...previous, botMessage]);
   }
   // Clear the conversation and start a new chat
   function newChat() {
