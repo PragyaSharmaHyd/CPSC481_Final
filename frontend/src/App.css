@@ -171,3 +171,23 @@ footer {
 .user strong {
   color: white;
 }
+
+/* Header layout */
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* New Chat button */
+.new-chat {
+  background-color: transparent;
+  border: 1px solid #FFD54F;
+  color: #FFD54F;
+}
+
+/* New Chat hover effect */
+.new-chat:hover {
+  background-color: #FFD54F;
+  color: black;
+}

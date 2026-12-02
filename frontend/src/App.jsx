@@ -60,12 +60,23 @@ function App() {
     // Clear the input box
     setInput("");
   }
+  // Clear the conversation and start a new chat
+  function newChat() {
+    setMessages([]);
+    setInput("");
+  }
+
   return (
     <div className="container">
       {/* Website header */}
       <header>
         <p className="subtitle">YOUR AI MOVIE ASSISTANT</p>
-        <h1>CineMatch</h1>
+        <div className='header-row'>
+          <h1> 🎬 CineMatch</h1>
+          <button className="new-chat" onClick={newChat}>
+            + New Chat
+          </button>
+        </div>
         <p>Discover your next favorite movie through conversation.</p>
       </header>
 
