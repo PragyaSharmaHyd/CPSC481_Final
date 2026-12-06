@@ -5,6 +5,7 @@ from scipy.sparse import hstack
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.preprocessing import normalize
+from sentence_transformers import SentenceTransformer
 
 from database.connection import get_connection
 
@@ -15,6 +16,10 @@ class RecommendationService:
         self.movies_df = None
         self.tfidf_matrix = None
         self.movie_index = {}
+
+        # Semantic recommendation model
+        self.semantic_model = None
+        self.movie_embeddings = None
 
     def load_model(self):
         """Load movie data and build the TF-IDF model."""
@@ -201,6 +206,81 @@ class RecommendationService:
                 "year": int(movie["year"]) if pd.notna(movie["year"]) else None,
                 "genres": movie["genres"]
             },
+            "recommendations": recommendations
+        }
+    def load_semantic_model(self):
+        """Load Sentence Transformer and generate movie embeddings."""
+
+        # Load movie data if it hasn't been loaded
+        if self.movies_df is None:
+            self.load_model()
+
+        print("Loading Sentence Transformer model...")
+
+        self.semantic_model = SentenceTransformer(
+            "all-MiniLM-L6-v2"
+        )
+
+        # Combine movie genres and tags into one text profile
+        movie_descriptions = (
+            self.movies_df["genres_clean"] + " " +
+            self.movies_df["tags_clean"]
+        ).tolist()
+
+        # Convert movie descriptions into embeddings
+        self.movie_embeddings = self.semantic_model.encode(
+            movie_descriptions,
+            convert_to_numpy=True,
+            normalize_embeddings=True,
+            show_progress_bar=True
+        )
+
+        print("Semantic recommendation model loaded successfully!")
+
+
+    def recommend_by_query(self, query, top_n=10):
+        """Recommend movies based on a natural-language query."""
+
+        # Validate query
+        if not query or not query.strip():
+            return None
+
+        # Load semantic model if it hasn't been loaded
+        if self.movie_embeddings is None:
+            self.load_semantic_model()
+
+        # Convert user's query into an embedding
+        query_embedding = self.semantic_model.encode(
+            [query],
+            convert_to_numpy=True,
+            normalize_embeddings=True
+        )
+
+        # Calculate cosine similarity between query and all movies
+        similarity_scores = cosine_similarity(
+            query_embedding,
+            self.movie_embeddings
+        ).flatten()
+
+        # Sort movies by similarity
+        sorted_indices = np.argsort(similarity_scores)[::-1]
+
+        recommendations = []
+
+        for i in sorted_indices[:top_n]:
+
+            movie = self.movies_df.iloc[i]
+
+            recommendations.append({
+                "movie_id": int(movie["movie_id"]),
+                "title": movie["title"],
+                "year": int(movie["year"]) if pd.notna(movie["year"]) else None,
+                "genres": movie["genres"],
+                "similarity_score": float(similarity_scores[i])
+            })
+
+        return {
+            "query": query,
             "recommendations": recommendations
         }
 recommendation_service = RecommendationService() 
