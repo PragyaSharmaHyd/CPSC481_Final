@@ -36,3 +36,21 @@ def get_recommendations_by_title(
         "count": len(result["recommendations"]),
         "recommendations": result["recommendations"]
     }
+
+@router.get("/search")
+def recommend_by_query(
+    query: str,
+    top_n: int = 10
+):
+    results = recommendation_service.recommend_by_query(
+        query=query,
+        top_n=top_n
+    )
+
+    if results is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Please provide a valid search query."
+        )
+
+    return results
