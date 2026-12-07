@@ -54,3 +54,25 @@ def recommend_by_query(
         )
 
     return results
+
+@router.get("/ai-search")
+def ai_recommendations(
+    query: str,
+    top_n: int = 5
+):
+    if not query.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Please provide a search query."
+        )
+
+    if top_n < 1 or top_n > 50:
+        raise HTTPException(
+            status_code=400,
+            detail="top_n must be between 1 and 50."
+        )
+
+    return recommendation_service.recommend_with_llm(
+        user_query=query,
+        top_n=top_n
+    )

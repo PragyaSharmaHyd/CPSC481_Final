@@ -7,19 +7,17 @@ function App() {
   // Store the conversation
   const [messages, setMessages] = useState([]);
 
-  // Connect to the FastAPI backend
-  async function getResponse(text) {
-    try {
-      const response = await fetch(
-      "http://localhost:8000/recommendations/?movie_title=" +
-      encodeURIComponent(text) +
-      "&top_n=5"
-    );
+// Connect to the AI recommendation backend
+async function getResponse(text) {
+  try {
+    const params = new URLSearchParams({
+      query: text,
+      top_n: "5"
+    });
 
-    // Check if the movie was found
-    if (response.status === 404) {
-      return "Movie not found. Please try another movie title.";
-    }
+    const response = await fetch(
+      `http://localhost:8000/recommendations/ai-search?${params}`
+    );
 
     if (!response.ok) {
       throw new Error("Backend request failed");
@@ -27,29 +25,27 @@ function App() {
 
     const data = await response.json();
 
-    // Handle multiple matching movies
-    if (data.matches) {
-      return "Multiple movies found. Please enter a more specific title:\n\n" +
-        data.matches.map(movie => movie.title).join("\n");
-    }
+    // Get the recommended movies
+    const recommendations = data.recommendations;
 
     // Create the chatbot response
-    let result = "Here are some movies similar to " +
-      data.movie.title + ":\n\n";
+    let result = "Based on your preferences, here are my recommendations:\n\n";
 
-    // Add each recommended movie
-    data.recommendations.forEach((movie, index) => {
-      result += (index + 1) + ". " + movie.title + "\n";
-      result += "Genres: " + movie.genres.replaceAll("|", ", ") + "\n\n";
+    recommendations.forEach((movie, index) => {
+      result += `${index + 1}. ${movie.title}\n`;
+
+      result += `Genres: ${movie.genres.replaceAll("|", ", ")}\n`;
+
+      result += `Why I recommend it: ${movie.explanation}\n\n`;
     });
 
     return result;
 
-    } catch (error) {
-      console.error(error);
-      return "Unable to connect to the backend.";
-    }
+  } catch (error) {
+    console.error(error);
+    return "Unable to connect to CineMatch. Please try again.";
   }
+}
   /*// Movie recommendations
   function getResponse(text) {
     const question = text.toLowerCase();

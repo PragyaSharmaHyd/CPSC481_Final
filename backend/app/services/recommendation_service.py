@@ -6,6 +6,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.preprocessing import normalize
 from sentence_transformers import SentenceTransformer
+from app.services.llm_service import llm_service
 
 from database.connection import get_connection
 
@@ -282,5 +283,54 @@ class RecommendationService:
         return {
             "query": query,
             "recommendations": recommendations
+        }
+
+    def recommend_with_llm(self, user_query, top_n=5):
+        """Generate recommendations using the LLM and semantic search."""
+
+        # Interpret the user's request
+        preferences = llm_service.interpret_query(user_query)
+
+        # Convert extracted preferences into a searchable query
+        search_query = " ".join(
+            preferences.get("genres", []) +
+            preferences.get("themes", []) +
+            preferences.get("moods", []) +
+            preferences.get("keywords", [])
+        )
+
+        if not search_query.strip():
+            search_query = user_query
+
+        # Find relevant movies
+        results = self.recommend_by_query(
+            query=search_query,
+            top_n=top_n
+        )
+
+        movies = results["recommendations"]
+
+        # Generate explanations
+        explanations = llm_service.explain_recommendations(
+            user_query=user_query,
+            movies=movies
+        )
+
+        # Match explanations to recommended movies
+        explanation_map = {
+            item["title"]: item["explanation"]
+            for item in explanations
+        }
+
+        for movie in movies:
+            movie["explanation"] = explanation_map.get(
+                movie["title"],
+                "Recommended based on semantic similarity to your preferences."
+            )
+
+        return {
+            "original_query": user_query,
+            "interpreted_preferences": preferences,
+            "recommendations": movies
         }
 recommendation_service = RecommendationService() 

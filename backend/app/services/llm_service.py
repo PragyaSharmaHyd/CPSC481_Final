@@ -25,13 +25,11 @@ class LLMService:
                 {
                     "role": "system",
                     "content": """
-                    You are CineMatch, a movie recommendation assistant.
-
-                    Analyze the user's movie request and extract:
-                    - genres
-                    - themes
-                    - moods
-                    - keywords
+                    You are CineMatch, a movie recommendation assistant. You will receive a user's movie request in natural language. Your task is to analyze the request and extract the following information:
+                    - genres: List of movie genres mentioned in the request.
+                    - themes: List of themes or topics mentioned in the request.
+                    - moods: List of moods or atmospheres mentioned in the request.
+                    - keywords: List of any other relevant keywords or descriptors mentioned in the request.
 
                     Return ONLY valid JSON using this format:
 
@@ -54,6 +52,53 @@ class LLMService:
         result = response.choices[0].message.content
 
         return json.loads(result)
+
+    def explain_recommendations(self, user_query, movies):
+        """Generate explanations for recommended movies."""
+
+        movie_information = [
+            {
+                "title": movie["title"],
+                "genres": movie["genres"]
+            }
+            for movie in movies
+    ]
+
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=[
+                {
+                    "role": "system",
+                    "content": """
+                    You are CineMatch, a movie recommendation assistant.
+
+                    Explain why each movie matches the user's request.
+
+                    Only use the movie titles and genres provided.
+                    Do not invent plot details or facts.
+
+                    Return a JSON array containing:
+                    - title
+                    - explanation
+                    """
+                },
+                {
+                    "role": "user",
+                    "content": f"""
+                    User request: {user_query}
+
+                    Recommended movies:
+                    {json.dumps(movie_information)}
+
+                    Explain why each movie matches the request.
+                    Return only valid JSON.
+                    """
+                }
+            ],
+            temperature=0.5
+        )
+
+        return json.loads(response.choices[0].message.content)
 
 
 llm_service = LLMService()
