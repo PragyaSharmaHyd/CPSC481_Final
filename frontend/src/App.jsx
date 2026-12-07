@@ -7,6 +7,8 @@ function App() {
   // Store the conversation
   const [messages, setMessages] = useState([]);
 
+  const [loading, setLoading] = useState(false);
+
 // Connect to the AI recommendation backend
 async function getResponse(text) {
   try {
@@ -79,7 +81,7 @@ async function getResponse(text) {
   async function sendMessage() {
 
     // Prevent empty messages
-    if (input.trim() === "") {
+    if (input.trim() === "" || loading) {
       return;
     }
 
@@ -93,16 +95,20 @@ async function getResponse(text) {
     setMessages(previous => [...previous, userMessage]);
 
     // Clear the input box
+    const query = input;
     setInput("");
+    setLoading(true);
 
+    const botResponse = await getResponse(query);
     // Create the chatbot's response
     const botMessage = {
       sender: "bot",
-      text: await getResponse(input)
+      text: botResponse
     };
 
     // Add both messages to the conversation
     setMessages(previous => [...previous, botMessage]);
+    setLoading(false);
   }
   // Clear the conversation and start a new chat
   function newChat() {
@@ -135,19 +141,28 @@ async function getResponse(text) {
             <p>Describe the kind of movie you're looking for.</p>
           </div>
           ) : (
-            messages.map((message, index) => (
-              <div
-                key={index}
-                className={"message " + message.sender}
-              >
-                <strong>
-                  {message.sender === "user" ? "You" : "CineMatch"}
-                </strong>
+  <>
+            {messages.map((message, index) => (
+            <div
+              key={index}
+              className={"message " + message.sender}
+            >
+              <strong>
+                {message.sender === "user" ? "You" : "CineMatch"}
+              </strong>
 
-                <p>{message.text}</p>
-              </div>
-            ))
-          )}
+              <p>{message.text}</p>
+            </div>
+          ))}
+
+    {loading && (
+      <div className="message bot">
+        <strong>CineMatch</strong>
+        <p>Thinking of the perfect movies for you... 🍿</p>
+      </div>
+    )}
+  </>
+)}
         </div>
 
         {/* User input */}
