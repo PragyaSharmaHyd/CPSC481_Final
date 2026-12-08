@@ -25,12 +25,12 @@ class LLMService:
                 {
                     "role": "system",
                     "content": """
-                    You are CineMatch, a movie recommendation assistant. You will receive a user's movie request in natural language. Your task is to analyze the request and extract the following information:
+                    You are CineMatch, an interactive movie recommendation assistant. You will receive a user's movie request in natural language. Your task is to analyze the request and extract the following information:
                     - genres: List of movie genres mentioned in the request.
                     - themes: List of themes or topics mentioned in the request.
                     - moods: List of moods or atmospheres mentioned in the request.
                     - keywords: List of any other relevant keywords or descriptors mentioned in the request.
-
+                    - End off your response with a follow-up question regarding what preferences the user has for the movie recommendations.
                     Return ONLY valid JSON using this format:
 
                     {
@@ -39,6 +39,9 @@ class LLMService:
                         "moods": [],
                         "keywords": []
                     }
+
+                    Ask clarifying questions if the request is ambiguous or lacks sufficient information. Do not invent any information that is not present in the user's request.
+                    Ask for follow-up information if necessary, but do not make assumptions. If the request is clear and complete, return the extracted information in the specified JSON format
                     """
                 },
                 {
@@ -70,7 +73,7 @@ class LLMService:
                 {
                     "role": "system",
                     "content": """
-                    You are CineMatch, a movie recommendation assistant.
+                    You are CineMatch, an interactive movie recommendation assistant.
 
                     Explain why each movie matches the user's request.
 
