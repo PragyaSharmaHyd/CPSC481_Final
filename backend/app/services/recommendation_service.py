@@ -239,16 +239,14 @@ class RecommendationService:
 
             # Ratings above 3 increase preference;
             # ratings below 3 decrease preference.
-            user_average = np.mean([
-                float(item["rating"]) for item in user_ratings
-            ])
+            weight = rating - 3.0
 
-            if user_average == 0:
+            if weight == 0:
                 continue
 
             movie_row = self.movie_index[movie_id]
 
-            weighted_vector = self.tfidf_matrix[movie_row] * user_average
+            weighted_vector = self.tfidf_matrix[movie_row] * weight
 
             if user_profile is None:
                 user_profile = weighted_vector.copy()
