@@ -8,6 +8,7 @@ from sklearn.preprocessing import normalize
 from sentence_transformers import SentenceTransformer
 from app.services.llm_service import llm_service
 
+from backend.app.routes import recommendations
 from database.connection import get_connection
 
 
@@ -209,6 +210,87 @@ class RecommendationService:
             },
             "recommendations": recommendations
         }
+
+    def recommend_for_user(self, user_ratings, top_n=10):
+        """
+        Generate personalized content-based recommendations.
+
+        user_ratings is a list of dictionaries containing:
+        movie_id and rating.
+        """
+
+        if self.tfidf_matrix is None:
+            self.load_model()
+
+        if not user_ratings:
+            return []
+
+        # Build a preference profile from the user's ratings
+        user_profile = None
+        seen_movies = set()
+
+        for item in user_ratings:
+            movie_id = int(item["movie_id"])
+            rating = float(item["rating"])
+
+            seen_movies.add(movie_id)
+
+            if movie_id not in self.movie_index:
+                continue
+
+            # Ratings above 3 increase preference;
+            # ratings below 3 decrease preference.
+            weight = rating - 3.0
+
+            if weight == 0:
+                continue
+
+            movie_row = self.movie_index[movie_id]
+
+            weighted_vector = self.tfidf_matrix[movie_row] * weight
+
+            if user_profile is None:
+                user_profile = weighted_vector.copy()
+            else:
+                user_profile = user_profile + weighted_vector
+
+        if user_profile is None or user_profile.nnz == 0:
+            return []
+
+        # Compare the user's preference profile against all movies
+        scores = cosine_similarity(
+            user_profile,
+            self.tfidf_matrix
+        ).flatten()
+
+        # Sort by similarity
+        sorted_indices = np.argsort(scores)[::-1]
+
+        recommendations = []
+
+        for index in sorted_indices:
+
+            movie = self.movies_df.iloc[index]
+            movie_id = int(movie["movie_id"])
+
+            # Don't recommend movies the user has already rated
+            if movie_id in seen_movies:
+                continue
+
+            recommendations.append({
+                "movie_id": movie_id,
+                "title": movie["title"],
+                "year": int(movie["year"]) if pd.notna(movie["year"]) else None,
+                "genres": movie["genres"],
+                "similarity_score": float(scores[index])
+            })
+
+            if len(recommendations) >= top_n:
+                break
+
+        return recommendations
+
+    
     def load_semantic_model(self):
         """Load Sentence Transformer and generate movie embeddings."""
 
@@ -237,6 +319,8 @@ class RecommendationService:
         )
 
         print("Semantic recommendation model loaded successfully!")
+
+    
 
 
     def recommend_by_query(self, query, top_n=10):
