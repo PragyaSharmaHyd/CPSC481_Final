@@ -8,7 +8,6 @@ from sklearn.preprocessing import normalize
 from sentence_transformers import SentenceTransformer
 from app.services.llm_service import llm_service
 
-from backend.app.routes import recommendations
 from database.connection import get_connection
 
 
@@ -240,14 +239,16 @@ class RecommendationService:
 
             # Ratings above 3 increase preference;
             # ratings below 3 decrease preference.
-            weight = rating - 3.0
+            user_average = np.mean([
+                float(item["rating"]) for item in user_ratings
+            ])
 
-            if weight == 0:
+            if user_average == 0:
                 continue
 
             movie_row = self.movie_index[movie_id]
 
-            weighted_vector = self.tfidf_matrix[movie_row] * weight
+            weighted_vector = self.tfidf_matrix[movie_row] * user_average
 
             if user_profile is None:
                 user_profile = weighted_vector.copy()
