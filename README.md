@@ -70,5 +70,4 @@ Frontend: http://localhost:5173
 
 ## Contributors
 - Dhara Panchal
-- [Team Member]
-- [Team Member]
+- Pragya Sharma
